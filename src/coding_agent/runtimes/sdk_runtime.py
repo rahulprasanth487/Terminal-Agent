@@ -30,7 +30,7 @@ def _to_genai_tool(registry: ToolRegistry) -> types.Tool:
         types.FunctionDeclaration(
             name=tool.name,
             description=tool.description,
-            parameters_json_schema=tool.parameters,
+            parameters=tool.parameters,
         )
         for tool in registry.list_tools()
     ]

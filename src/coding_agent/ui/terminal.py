@@ -78,37 +78,54 @@ class TerminalUI:
             return f"Bash({args.get('command', '')})"
         return f"{name}({args})"
 
+    def _print_diff_panel(self, old_text: str, new_text: str, rel_path: str, title: str) -> None:
+        """Render a red/green unified diff inside a Rich panel."""
+        diff_lines = list(
+            difflib.unified_diff(
+                old_text.splitlines(),
+                new_text.splitlines(),
+                fromfile=f"a/{rel_path}",
+                tofile=f"b/{rel_path}",
+                lineterm="",
+            )
+        )
+        diff = "\n".join(diff_lines) if diff_lines else "(no changes)"
+        if len(diff) > 3000:
+            diff = diff[:3000] + "\n... [diff truncated]"
+        self.console.print(
+            Panel(
+                Syntax(diff, "diff", theme="monokai"),
+                title=title,
+                border_style="yellow",
+            )
+        )
+
     def _render_approval_preview(self, name: str, args: dict[str, Any]) -> None:
         """Show a diff or command preview before asking for confirmation."""
         if name == "edit_file":
-            old_lines = str(args.get("old_text", "")).splitlines(keepends=True)
-            new_lines = str(args.get("new_text", "")).splitlines(keepends=True)
-            diff = "".join(
-                difflib.unified_diff(
-                    old_lines,
-                    new_lines,
-                    fromfile=f"a/{args.get('path', '')}",
-                    tofile=f"b/{args.get('path', '')}",
-                )
+            rel_path = str(args.get("path", ""))
+            self._print_diff_panel(
+                str(args.get("old_text", "")),
+                str(args.get("new_text", "")),
+                rel_path,
+                title=f"Proposed Edit: {rel_path}",
             )
-            if diff:
-                self.console.print(
-                    Panel(
-                        Syntax(diff, "diff", theme="monokai"),
-                        title=f"Proposed Edit: {args.get('path', '')}",
-                        border_style="yellow",
-                    )
-                )
         elif name == "write_file":
-            preview = str(args.get("content", ""))
-            if len(preview) > 1200:
-                preview = preview[:1200] + "\n... [preview truncated]"
-            self.console.print(
-                Panel(
-                    preview,
-                    title=f"Proposed Write: {args.get('path', '')}",
-                    border_style="yellow",
-                )
+            rel_path = str(args.get("path", ""))
+            new_content = str(args.get("content", ""))
+            target = (self.config.workdir / rel_path).resolve()
+            old_content = ""
+            if target.is_file():
+                try:
+                    target.relative_to(self.config.workdir)
+                    old_content = target.read_text(encoding="utf-8", errors="replace")
+                except (ValueError, OSError):
+                    old_content = ""
+            self._print_diff_panel(
+                old_content,
+                new_content,
+                rel_path,
+                title=f"Proposed Write: {rel_path}",
             )
         elif name == "run_command":
             self.console.print(
@@ -125,7 +142,7 @@ class TerminalUI:
         while True:
             answer = (
                 self.console.input(
-                    f"[bold yellow]Allow {name}?[/bold yellow] [dim][y]es / [n]o / [a]lways:[/dim] "
+                    f"[bold yellow]Allow {name}?[/bold yellow] [dim]\\[y]es / \\[n]o / \\[a]lways:[/dim] "
                 )
                 .strip()
                 .lower()

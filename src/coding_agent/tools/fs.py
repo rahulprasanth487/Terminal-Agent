@@ -9,7 +9,7 @@ from pathlib import Path
 from coding_agent.tools.base import ToolDefinition
 
 IGNORED_DIRS: frozenset[str] = frozenset(
-    {".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", "dist", "build"}
+    {".git",".env", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", "dist", "build"}
 )
 MAX_OUTPUT_CHARS = 24_000
 

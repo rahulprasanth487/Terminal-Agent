@@ -1,4 +1,6 @@
 # pycode — Terminal Coding Agent
+<img width="1905" height="991" alt="image" src="https://github.com/user-attachments/assets/2bca97cf-8b26-4598-91f8-6fee989a2759" />
+
 
 `pycode` is a powerful, Claude Code-style terminal coding agent built in Python 3.11+. Powered by Google AI Studio (`GEMINI_API_KEY`), it brings AI-assisted software engineering directly into your terminal with a clean, decoupled architecture, sandboxed workspace tools, human-in-the-loop security permissions, and a rich, interactive REPL interface.
 

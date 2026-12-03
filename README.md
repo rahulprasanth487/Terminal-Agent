@@ -20,7 +20,8 @@
   - **Mutating & Shell Tools** (`write_file`, `edit_file`, `run_command`) require explicit user confirmation before executing, with options to authorize once or for the session (`always`).
 - **Pluggable Runtimes**:
   - `sdk`: Direct integration with the `google-genai` SDK using Gemini model function calling loops.
-  - `adk`, `litellm`, `langgraph`: Architectural stubs / extensible runtime interfaces for alternative agent frameworks.
+  - `litellm`: Multi-provider LLM backend via `litellm` with automatic model prefixing (e.g., `gemini/`).
+  - `adk`, `langgraph`: Architectural stubs / extensible runtime interfaces for alternative agent frameworks.
 
 ---
 
